@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from "react"
 import { useMessages } from "@/hooks/useMessages"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
+import { NotificationPrompt } from "./notification-prompt"
+import { useFCM } from "@/contexts/FCMContext"
 
 interface ChatContainerProps {
   tenantId?: string;
@@ -20,6 +22,7 @@ export function ChatContainer({ tenantId }: ChatContainerProps) {
   const { isLoading, error } = useChatbox()
   const { messages } = useMessages()
   const { scrollAreaRef, handleMessagesChange, scrollToBottomNow, scrollToBottom, isNearBottom } = useSmartScrollToBottom()
+  const { showNotificationPrompt, requestNotifications, dismissNotificationPrompt } = useFCM()
   const [newMessageCount, setNewMessageCount] = useState(0)
   const lastCountRef = useRef(0)
   const didInitRef = useRef(false)
@@ -96,6 +99,13 @@ export function ChatContainer({ tenantId }: ChatContainerProps) {
         />
         <ScrollArea className="flex-1 min-h-[300px] relative px-2 md:px-4">
           <div ref={scrollAreaRef} className="">
+            {showNotificationPrompt && (
+              <NotificationPrompt
+                onDismiss={dismissNotificationPrompt}
+                onEnable={requestNotifications}
+                onSkip={dismissNotificationPrompt}
+              />
+            )}
             <MessageList 
               tenantId={tenantId} 
               onScrollToBottom={scrollToBottomNow}

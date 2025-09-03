@@ -4,40 +4,20 @@
  */
 
 interface FirebaseEnvVars {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket: string;
-  messagingSenderId: string;
-  appId: string;
-  measurementId: string;
   vapidKey: string;
 }
 
 export function validateFirebaseEnv(): FirebaseEnvVars {
-  const requiredVars = {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: import.meta.env.VITE_FIREBASE_APP_ID,
-    measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
-    vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY
-  };
+  const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
 
-  const missingVars = Object.entries(requiredVars)
-    .filter(([key, value]) => !value)
-    .map(([key]) => key);
-
-  if (missingVars.length > 0) {
+  if (!vapidKey) {
     throw new Error(
-      `Missing required Firebase environment variables: ${missingVars.join(', ')}\n` +
-      'Please check your .env file and ensure all required variables are set.'
+      'Missing required Firebase VAPID key environment variable.\n' +
+      'Please check your .env file and ensure VITE_FIREBASE_VAPID_KEY is set.'
     );
   }
 
-  return requiredVars;
+  return { vapidKey };
 }
 
 export function getAppConfig() {

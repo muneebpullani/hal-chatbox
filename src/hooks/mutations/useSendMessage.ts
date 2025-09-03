@@ -10,6 +10,14 @@ interface SendMessageData {
   authToken: string;
   type?: MessageType;
   userId?: string;
+  fcm_token?: string;
+  device_info?: Record<string, any>;
+  browser_info?: Record<string, any>;
+  referrer?: string;
+  user_name?: string;
+  user_type?: string;
+  media_id?: string;
+  media_caption?: string;
 }
 
 export function useSendMessage() {

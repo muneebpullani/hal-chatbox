@@ -160,6 +160,19 @@ export function ChatboxProvider({ children, tenantId }: ChatboxProviderProps) {
       throw new Error('Auth token not available');
     }
 
+    // Debug log FCM token
+    console.log('ChatboxContext - Current FCM token:', fcmToken);
+    console.log('ChatboxContext - Stored FCM token:', localStorage.getItem('fcmToken'));
+
+    // Get the FCM token with fallback to localStorage
+    const currentFcmToken = fcmToken || localStorage.getItem('fcmToken');
+    console.log('ChatboxContext - Building message with:', {
+      currentFcmToken: currentFcmToken ? 'present' : 'not available',
+      fcmContextToken: fcmToken ? 'present' : 'not available',
+      storedToken: localStorage.getItem('fcmToken') ? 'present' : 'not available',
+      notificationPermission: Notification.permission
+    });
+
     const messageData: WebChatMessage = {
       chatbox_id: chatboxId,
       message,
@@ -167,11 +180,17 @@ export function ChatboxProvider({ children, tenantId }: ChatboxProviderProps) {
       user_type: userData?.userType || 'guest',
       browser_info: getBrowserInfo(),
       referrer: document.referrer,
-      fcm_token: fcmToken || undefined, // Include FCM token if available
+      fcm_token: currentFcmToken || undefined, // Use the token we just got
       device_info: getDeviceInfo(), // Include device information
       media_id: mediaId,
       media_caption: mediaCaption,
     };
+
+    // Debug log the final message data
+    console.log('ChatboxContext - Final message data:', {
+      ...messageData,
+      fcm_token: messageData.fcm_token ? 'present' : 'not available'
+    });
 
     console.log('Sending message with FCM token:', fcmToken ? 'present' : 'not available');
     console.log('Device info:', getDeviceInfo());

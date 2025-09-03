@@ -6,13 +6,13 @@ importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compa
 // Note: Service workers can't access environment variables directly
 // You'll need to replace these values with your actual Firebase config
 const firebaseConfig = {
-  apiKey: "AIzaSyBseKUyHqxoGFZDsL_iRP8oZG_Hv5YbFRA",
-  authDomain: "hello-firebase-e1c7b.firebaseapp.com",
-  projectId: "hello-firebase-e1c7b",
-  storageBucket: "hello-firebase-e1c7b.firebasestorage.app",
-  messagingSenderId: "360059463253",
-  appId: "1:360059463253:web:78590b880fcfab4fc896dc",
-  measurementId: "G-2638NWN2Q7"
+  apiKey: "AIzaSyD7u_6TWovErLpT3VABAKxsnumHDOQFRFo",
+  authDomain: "hal-ai-30790.firebaseapp.com",
+  projectId: "hal-ai-30790",
+  storageBucket: "hal-ai-30790.firebasestorage.app",
+  messagingSenderId: "304585171966",
+  appId: "1:304585171966:web:d76e99af6786c81bce16af",
+  measurementId: "G-CHSQNSS1DB"
 };
 
 // Initialize Firebase

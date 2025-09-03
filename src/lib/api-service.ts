@@ -107,6 +107,15 @@ export async function sendMessage(messageData: WebChatMessage, authToken?: strin
     } else {
       console.log('API Service - No Firebase ID token available');
     }
+
+    // Get FCM token from localStorage if not already set
+    if (!messageData.fcm_token) {
+      const storedFcmToken = localStorage.getItem('fcmToken');
+      if (storedFcmToken) {
+        messageData.fcm_token = storedFcmToken;
+        console.log('API Service - FCM token loaded from localStorage');
+      }
+    }
     
     // Get session ID from localStorage (can be null)
     const sessionId = getSessionId();

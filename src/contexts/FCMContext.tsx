@@ -19,6 +19,9 @@ interface FCMContextType {
   notificationPermission: NotificationPermission | null;
   addNotificationMessage: (payload: FCMPayload) => void;
   addFCMessage: (payload: FCMPayload) => void;
+  requestNotifications: () => Promise<void>;
+  showNotificationPrompt: boolean;
+  dismissNotificationPrompt: () => void;
 }
 
 const FCMContext = createContext<FCMContextType | undefined>(undefined);
@@ -39,31 +42,96 @@ export const FCMProvider: React.FC<FCMProviderProps> = ({ children }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [fcmToken, setFcmToken] = useState<string | null>(null);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | null>(null);
+  const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
   const { user } = useAuth();
   const queryClient = useQueryClient();
   
   // Note: useHandoff hook cannot be used here because FCMProvider is higher in the component tree
   // than HandoffProvider. We'll need to handle handoff updates differently.
 
-  // Request notification permission and get FCM token
-  useEffect(() => {
-    const initializeNotifications = async () => {
+  // Function to request notification permission and get FCM token
+  const requestNotifications = async () => {
+    console.log('FCMContext - Requesting notifications...');
+    
+    try {
       const permission = await Notification.requestPermission();
+      console.log('FCMContext - Notification permission:', permission);
       setNotificationPermission(permission);
       
       if (permission === 'granted') {
+        console.log('FCMContext - Getting new FCM token...');
         const token = await requestNotificationPermission();
-        setFcmToken(token);
+        console.log('FCMContext - Got new FCM token:', token ? 'present' : 'null');
         
-        // Store token locally for server-side notifications
-        if (user && token) {
+        if (token) {
+          setFcmToken(token);
+          // Store token locally for server-side notifications
           localStorage.setItem('fcmToken', token);
-          localStorage.setItem('userId', user.uid);
+          if (user) {
+            localStorage.setItem('userId', user.uid);
+          }
+          console.log('FCMContext - Stored new FCM token');
+          setShowNotificationPrompt(false);
+        } else {
+          console.log('FCMContext - Failed to get new FCM token');
+          setShowNotificationPrompt(true);
+        }
+      } else if (permission === 'denied') {
+        console.log('FCMContext - Notification permission denied');
+        setShowNotificationPrompt(false);
+      } else {
+        console.log('FCMContext - Notification permission default');
+        setShowNotificationPrompt(true);
+      }
+    } catch (error) {
+      console.error('FCMContext - Error requesting notifications:', error);
+      setShowNotificationPrompt(true);
+    }
+  };
+
+  const dismissNotificationPrompt = () => {
+    setShowNotificationPrompt(false);
+  };
+
+  // Check notification status on mount
+  useEffect(() => {
+    const checkNotifications = async () => {
+      console.log('FCMContext - Checking notification status...');
+      
+      // First check if we have a stored token
+      const storedToken = localStorage.getItem('fcmToken');
+      if (storedToken) {
+        console.log('FCMContext - Found stored FCM token');
+        setFcmToken(storedToken);
+        setShowNotificationPrompt(false);
+        return;
+      }
+
+      // Check current permission status
+      const permission = Notification.permission;
+      setNotificationPermission(permission);
+      console.log('FCMContext - Current notification permission:', permission);
+      
+      if (permission === 'default' || permission === 'denied') {
+        console.log('FCMContext - Showing notification prompt');
+        setShowNotificationPrompt(true);
+      } else if (permission === 'granted') {
+        console.log('FCMContext - Permission granted, requesting token...');
+        // Try to get a new token
+        const token = await requestNotificationPermission();
+        if (token) {
+          console.log('FCMContext - Got FCM token:', token);
+          setFcmToken(token);
+          localStorage.setItem('fcmToken', token);
+          setShowNotificationPrompt(false);
+        } else {
+          console.log('FCMContext - Failed to get FCM token, showing prompt');
+          setShowNotificationPrompt(true);
         }
       }
     };
 
-    initializeNotifications();
+    checkNotifications();
   }, [user]);
 
   // Initialize with empty messages array and process background notifications
@@ -236,7 +304,10 @@ export const FCMProvider: React.FC<FCMProviderProps> = ({ children }) => {
     fcmToken,
     notificationPermission,
     addNotificationMessage,
-    addFCMessage
+    addFCMessage,
+    requestNotifications,
+    showNotificationPrompt,
+    dismissNotificationPrompt
   };
 
   return (

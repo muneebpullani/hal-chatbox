@@ -122,6 +122,7 @@ export function useSendMessage() {
   const { user } = useUser();
   const { user: firebaseUser } = useAuth();
   const { chatboxId, authToken, sendChatMessage } = useChatbox();
+  const { fcmToken } = useFCM();
   
   // Use Firebase UID as primary identifier
   const userId = firebaseUser?.uid || user?.web_user_id || '';
@@ -137,7 +138,7 @@ export function useSendMessage() {
       const response = await sendChatMessage(text, {
         userName: user?.name || 'Guest User',
         userType: user?.user_type || 'guest',
-      });
+      }, undefined, undefined);
 
       if (response && response.status === 'accepted') {
         return { success: true };
